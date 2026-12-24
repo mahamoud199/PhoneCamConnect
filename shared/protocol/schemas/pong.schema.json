@@ -1,0 +1,1 @@
+{"$schema":"http://json-schema.org/draft-07/schema#","title":"pong","type":"object","required":["type","ts"],"properties":{"type":{"const":"pong"},"ts":{"type":"integer"}}}

@@ -1,0 +1,1 @@
+{"$schema":"http://json-schema.org/draft-07/schema#","title":"pair_result","type":"object","required":["type","approved"],"properties":{"type":{"const":"pair_result"},"approved":{"type":"boolean"},"pairingToken":{"type":["string","null"]},"deviceId":{"type":"string"},"deviceName":{"type":"string"}}}

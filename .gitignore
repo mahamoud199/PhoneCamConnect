@@ -1,0 +1,49 @@
+# Build outputs & binaries (upload .exe / .apk / .dll to GitHub Releases instead)
+dist/
+build/
+**/bin/
+**/obj/
+**/build/
+**/build-x64/
+**/build-x86/
+*.exe
+*.dll
+*.pdb
+*.apk
+*.aab
+*.zip
+*.tar.gz
+selftest_result.txt
+
+# Android / Gradle local machine files
+android/.gradle/
+android/.kotlin/
+android/local.properties
+android/**/build/
+*.keystore
+*.jks
+
+# Visual Studio / VS Code / IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.sln.docstates
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local databases & recordings
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.mp4
+
+# OS junk
+Thumbs.db
+Desktop.ini
+.DS_Store

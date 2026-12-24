@@ -1,0 +1,543 @@
+<Window x:Class="PhoneCamConnect.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="PhoneCam Connect" Width="1260" Height="800" MinWidth="1040" MinHeight="700"
+        Background="#0B0F12" Foreground="#E8F0F2" FontFamily="Segoe UI">
+  <Window.Resources>
+    <Style TargetType="Button">
+      <Setter Property="Background" Value="#1E2A31"/>
+      <Setter Property="Foreground" Value="#E8F0F2"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Padding" Value="12,8"/>
+      <Setter Property="Margin" Value="0,3"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="10"
+                    Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Opacity" Value="0.88"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="NavButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#8FA6AF"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="Padding" Value="12,10"/>
+      <Setter Property="Margin" Value="0,2"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="10"
+                    Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="#151D22"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="CheckBox">
+      <Setter Property="Foreground" Value="#C7D5DB"/>
+      <Setter Property="Margin" Value="0,5,0,0"/>
+    </Style>
+    <Style TargetType="TextBox">
+      <Setter Property="Background" Value="#0E1418"/>
+      <Setter Property="Foreground" Value="#E8F0F2"/>
+      <Setter Property="BorderBrush" Value="#25343C"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="8,6"/>
+      <Setter Property="CaretBrush" Value="#2DD4BF"/>
+    </Style>
+    <Style TargetType="ComboBoxItem">
+      <Setter Property="Background" Value="#0E1418"/>
+      <Setter Property="Foreground" Value="#E8F0F2"/>
+      <Setter Property="Padding" Value="10,7"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBoxItem">
+            <Border x:Name="Bd" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="#1E2A31"/>
+              </Trigger>
+              <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="#123B36"/>
+                <Setter Property="Foreground" Value="#2DD4BF"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="ComboBox">
+      <Setter Property="Background" Value="#0E1418"/>
+      <Setter Property="Foreground" Value="#E8F0F2"/>
+      <Setter Property="BorderBrush" Value="#25343C"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="10,6"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBox">
+            <Grid>
+              <ToggleButton x:Name="ToggleButton" Focusable="False" ClickMode="Press"
+                            IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                <ToggleButton.Template>
+                  <ControlTemplate TargetType="ToggleButton">
+                    <Border Background="#0E1418" BorderBrush="#25343C" BorderThickness="1" CornerRadius="8">
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="*"/>
+                          <ColumnDefinition Width="26"/>
+                        </Grid.ColumnDefinitions>
+                        <Path Grid.Column="1" Data="M 0 0 L 4 4 L 8 0 Z" Fill="#8FA6AF"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                      </Grid>
+                    </Border>
+                  </ControlTemplate>
+                </ToggleButton.Template>
+              </ToggleButton>
+              <ContentPresenter x:Name="ContentSite" IsHitTestVisible="False"
+                                Content="{TemplateBinding SelectionBoxItem}"
+                                ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                Margin="10,5,26,5" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+              <Popup x:Name="Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}"
+                     AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+                <Border Background="#0E1418" BorderBrush="#25343C" BorderThickness="1" CornerRadius="8"
+                        MinWidth="{TemplateBinding ActualWidth}" Margin="0,4,0,0">
+                  <ScrollViewer MaxHeight="220">
+                    <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/>
+                  </ScrollViewer>
+                </Border>
+              </Popup>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="MetricCard" TargetType="Border">
+      <Setter Property="Background" Value="#151D22"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="Padding" Value="12,9"/>
+      <Setter Property="Margin" Value="0,0,10,0"/>
+    </Style>
+  </Window.Resources>
+
+  <Grid x:Name="RootGrid">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="236"/>
+      <ColumnDefinition Width="*"/>
+    </Grid.ColumnDefinitions>
+
+    <!-- Sidebar -->
+    <Border Grid.Column="0" Background="#0E1418" Padding="18">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top">
+          <TextBlock Text="PhoneCam" FontSize="22" FontWeight="Bold"/>
+          <TextBlock Text="Connect" FontSize="22" FontWeight="Bold" Foreground="#2DD4BF"/>
+          <TextBlock x:Name="SubtitleText" Text="Windows 10 Client · v2" Foreground="#8FA6AF" Margin="0,2,0,20" FontSize="12"/>
+
+          <Button x:Name="NavDashboardBtn" Style="{StaticResource NavButton}"
+                  Content="●  Dashboard" Background="#123B36" Foreground="#2DD4BF"
+                  FontWeight="SemiBold" Click="NavDashboard_Click"/>
+          <Button x:Name="NavDevicesBtn" Style="{StaticResource NavButton}"
+                  Content="    Devices" Click="NavDevices_Click"/>
+          <Button x:Name="NavSettingsBtn" Style="{StaticResource NavButton}"
+                  Content="    Settings" Click="NavSettings_Click"/>
+        </StackPanel>
+
+        <Border DockPanel.Dock="Bottom" Background="#151D22" CornerRadius="12" Padding="12" Margin="0,16,0,0">
+          <StackPanel>
+            <TextBlock x:Name="SidebarVcamLabel" Text="VIRTUAL CAMERA" FontSize="10" FontWeight="SemiBold" Foreground="#8FA6AF"/>
+            <TextBlock Text="PhoneCam Connect" FontWeight="SemiBold" Margin="0,4,0,0"/>
+            <TextBlock x:Name="SidebarVcamStatus" Text="Checking registration..."
+                       Foreground="#8FA6AF" TextWrapping="Wrap" Margin="0,4,0,0" FontSize="11"/>
+            <Border x:Name="SidebarBtPill" Background="#1E2A31" CornerRadius="8" Padding="8,5" Margin="0,8,0,0">
+              <TextBlock x:Name="SidebarBtStatus" Text="BT: Idle" FontSize="11" Foreground="#B7C7CF" TextWrapping="Wrap"/>
+            </Border>
+            <Button x:Name="SidebarOpenFilterBtn" Content="Open Filter Folder" Margin="0,8,0,0" Padding="8,6" FontSize="11"
+                    Click="OpenFilterFolder_Click"/>
+          </StackPanel>
+        </Border>
+
+        <Border/>
+      </DockPanel>
+    </Border>
+
+    <!-- Main Content Area -->
+    <Grid Grid.Column="1" Margin="20">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+
+      <!-- Header -->
+      <DockPanel Grid.Row="0" Margin="0,0,0,10">
+        <StackPanel DockPanel.Dock="Left">
+          <TextBlock x:Name="PageTitleText" Text="Live Stream Dashboard" FontSize="23" FontWeight="Bold"/>
+          <TextBlock x:Name="StatusText" Foreground="#2DD4BF" Margin="0,3,0,0"
+                     TextWrapping="Wrap" Text="Discovering phones on this Wi-Fi…"/>
+        </StackPanel>
+        <Border x:Name="ThermalBanner" DockPanel.Dock="Right" Visibility="Collapsed"
+                Background="#5A1D1F" BorderBrush="#E5484D" BorderThickness="1"
+                CornerRadius="8" Padding="10,5" VerticalAlignment="Center" Margin="12,0,0,0">
+          <TextBlock x:Name="ThermalBannerText" Text="⚠ Phone hot" Foreground="#FFD6D7" FontSize="12" FontWeight="SemiBold"/>
+        </Border>
+      </DockPanel>
+
+      <!-- PAGE 1: Dashboard -->
+      <Grid x:Name="DashboardPage" Grid.Row="1">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="328"/>
+        </Grid.ColumnDefinitions>
+
+        <Grid Grid.Column="0" Margin="0,0,14,0">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+
+          <!-- Preview -->
+          <Border Grid.Row="0" Background="Black" CornerRadius="16" ClipToBounds="True">
+            <Grid>
+              <Image x:Name="PreviewImage" Stretch="Uniform"/>
+              <Border x:Name="LiveBadgeBorder" Background="#1E2A31" CornerRadius="6" Padding="9,4"
+                      HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14">
+                <TextBlock x:Name="LiveBadgeText" Text="STANDBY" FontWeight="Bold" FontSize="12" Foreground="#B7C7CF"/>
+              </Border>
+              <Border x:Name="PrivacyOverlay" Visibility="Collapsed"
+                      Background="#DD0B0F12" CornerRadius="12" Padding="20,14"
+                      HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock x:Name="PrivacyOverlayText" Text="PRIVACY PAUSED — Virtual camera shows standby"
+                           Foreground="#2DD4BF" FontSize="15" FontWeight="SemiBold"/>
+              </Border>
+              <Border x:Name="PairingCodeOverlay" Visibility="Collapsed"
+                      Background="#EE151D22" BorderBrush="#2DD4BF" BorderThickness="1"
+                      CornerRadius="12" Padding="18,12"
+                      HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel HorizontalAlignment="Center">
+                  <TextBlock x:Name="PairingOverlayLabel" Text="Approve this code on your phone" Foreground="#B7C7CF" FontSize="13"/>
+                  <TextBlock x:Name="PairingCodeText" Text="------" FontFamily="Consolas" FlowDirection="LeftToRight"
+                             FontSize="34" FontWeight="Bold" Foreground="#2DD4BF"
+                             HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                </StackPanel>
+              </Border>
+              <Border Background="#AA0B0F12" CornerRadius="8" Padding="10,5"
+                      HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="14">
+                <TextBlock x:Name="StatsText" Foreground="#E8F0F2" FontSize="12"
+                           Text="No stream yet — connect a phone to start."/>
+              </Border>
+            </Grid>
+          </Border>
+
+          <!-- Local Media & Privacy Bar -->
+          <UniformGrid Grid.Row="1" Columns="4" Margin="0,10,0,0">
+            <Button x:Name="PrivacyButton" Content="Privacy Pause: Off" Padding="8,7" Margin="0,0,6,0" FontSize="12" Click="Privacy_Click"/>
+            <Button x:Name="FreezeButton" Content="Freeze: Off" Padding="8,7" Margin="3,0,3,0" FontSize="12" Click="Freeze_Click"/>
+            <Button x:Name="SnapshotButton" Content="Snapshot PNG" Padding="8,7" Margin="3,0,3,0" FontSize="12" Click="Snapshot_Click"/>
+            <Button x:Name="RecordButton" Content="● Record MP4" Padding="8,7" Margin="6,0,0,0" FontSize="12" Click="Record_Click"/>
+          </UniformGrid>
+
+          <!-- Measured Metric Cards -->
+          <UniformGrid Grid.Row="2" Columns="4" Margin="0,10,0,0">
+            <Border Style="{StaticResource MetricCard}">
+              <StackPanel>
+                <TextBlock x:Name="LblRes" Text="RESOLUTION" FontSize="10" Foreground="#8FA6AF"/>
+                <TextBlock x:Name="MetricResolution" Text="—" FontSize="16" FontWeight="Bold" Margin="0,2,0,0"/>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource MetricCard}">
+              <StackPanel>
+                <TextBlock x:Name="LblFps" Text="MEASURED FPS" FontSize="10" Foreground="#8FA6AF"/>
+                <TextBlock x:Name="MetricFps" Text="—" FontSize="16" FontWeight="Bold" Margin="0,2,0,0"/>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource MetricCard}">
+              <StackPanel>
+                <TextBlock x:Name="LblLatency" Text="RTT LATENCY" FontSize="10" Foreground="#8FA6AF"/>
+                <TextBlock x:Name="MetricLatency" Text="—" FontSize="16" FontWeight="Bold" Margin="0,2,0,0"/>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource MetricCard}" Margin="0">
+              <StackPanel>
+                <TextBlock x:Name="LblBitrate" Text="BITRATE" FontSize="10" Foreground="#8FA6AF"/>
+                <TextBlock x:Name="MetricBitrate" Text="—" FontSize="16" FontWeight="Bold" Margin="0,2,0,0"/>
+              </StackPanel>
+            </Border>
+          </UniformGrid>
+        </Grid>
+
+        <!-- Controls card -->
+        <Border Grid.Column="1" Background="#151D22" CornerRadius="16" Padding="13">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+              <TextBlock x:Name="LblPhone" Text="Phone" FontWeight="Bold" FontSize="15"/>
+              <ListBox x:Name="DeviceList" Height="74" Margin="0,5,0,5"
+                       Background="#0E1418" Foreground="#E8F0F2" BorderThickness="0"
+                       SelectionChanged="DeviceList_SelectionChanged"/>
+              <UniformGrid Columns="2">
+                <Button x:Name="DiscoverButton" Content="Discover Wi-Fi" Padding="8,7" Margin="0,0,3,2" FontSize="12" Click="Discover_Click"/>
+                <Button x:Name="UsbButton" Content="USB (auto adb)" Padding="8,7" Margin="3,0,0,2" FontSize="12" Click="Usb_Click"/>
+              </UniformGrid>
+              <Button x:Name="BluetoothConnectButton" Content="Connect via Bluetooth (Smart Bootstrap)"
+                      Background="#173847" Foreground="#7CE8FF" FontWeight="SemiBold"
+                      Padding="10,7" Margin="0,2,0,0" FontSize="12" Click="BluetoothQuickConnect_Click"/>
+
+              <!-- Connected phone telemetry -->
+              <Border Background="#0E1418" CornerRadius="10" Padding="10,7" Margin="0,6,0,0">
+                <StackPanel>
+                  <TextBlock x:Name="PhoneCardTitle" Text="No phone connected" FontWeight="SemiBold" FontSize="12"/>
+                  <TextBlock x:Name="PhoneCardMeta" Text="Battery: —   Temp: —   Transport: —"
+                             Foreground="#8FA6AF" FontSize="11" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+              </Border>
+
+              <TextBlock x:Name="LblQuality" Text="Quality" FontWeight="Bold" FontSize="13" Margin="0,9,0,4"/>
+              <ComboBox x:Name="QualityBox" SelectedIndex="1"
+                        SelectionChanged="LiveConfigControl_Changed">
+                <ComboBoxItem x:Name="QualityLowItem" Content="Low 640x480 @15"/>
+                <ComboBoxItem x:Name="QualityStdItem" Content="Standard 1280x720 @30"/>
+                <ComboBoxItem x:Name="QualityHighItem" Content="High 1920x1080 @30"/>
+                <ComboBoxItem x:Name="QualitySmoothItem" Content="Smooth 1280x720 @60"/>
+              </ComboBox>
+              <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                <CheckBox x:Name="FrontCameraBox" Content="Front" Margin="0,0,12,0"
+                          Checked="LiveConfigControl_Changed" Unchecked="LiveConfigControl_Changed"/>
+                <CheckBox x:Name="FlashBox" Content="Flash" Margin="0,0,12,0"
+                          Checked="LiveConfigControl_Changed" Unchecked="LiveConfigControl_Changed"/>
+                <CheckBox x:Name="AutoRotateCheck" Content="Auto-rotate" Margin="0"
+                          Checked="SettingControl_Changed" Unchecked="SettingControl_Changed"/>
+              </StackPanel>
+
+              <Grid Margin="0,6,0,0">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Button x:Name="RotateButton" Grid.Column="0" Content="Rotate: 0°" Padding="8,6"
+                        Margin="0,0,3,0" FontSize="12" Click="Rotate_Click"/>
+                <Button x:Name="MirrorButton" Grid.Column="1" Content="Mirror: Off" Padding="8,6"
+                        Margin="3,0,0,0" FontSize="12" Click="Mirror_Click"/>
+              </Grid>
+
+              <!-- Remote Pro Camera Controls -->
+              <Expander x:Name="CameraControlsExpander" Header="Camera Controls (Zoom / EV / WB / AF)" Foreground="#C7D5DB"
+                        Margin="0,7,0,0" IsExpanded="False">
+                <StackPanel Margin="0,6,0,0">
+                  <DockPanel>
+                    <TextBlock x:Name="LblZoom" Text="Zoom" Foreground="#8FA6AF" FontSize="11"/>
+                    <TextBlock x:Name="ZoomValueText" Text="1.0x" Foreground="#2DD4BF" FontSize="11" HorizontalAlignment="Right"/>
+                  </DockPanel>
+                  <Slider x:Name="ZoomSlider" Minimum="1" Maximum="8" Value="1" TickFrequency="0.1"
+                          ValueChanged="CameraControlSlider_ValueChanged" Margin="0,2,0,6"/>
+
+                  <DockPanel>
+                    <TextBlock x:Name="LblEv" Text="Exposure (EV)" Foreground="#8FA6AF" FontSize="11"/>
+                    <TextBlock x:Name="EvValueText" Text="0" Foreground="#2DD4BF" FontSize="11" HorizontalAlignment="Right"/>
+                  </DockPanel>
+                  <Slider x:Name="EvSlider" Minimum="-6" Maximum="6" Value="0" IsSnapToTickEnabled="True" TickFrequency="1"
+                          ValueChanged="CameraControlSlider_ValueChanged" Margin="0,2,0,6"/>
+
+                  <Grid Margin="0,2,0,4">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <ComboBox x:Name="WbBox" Grid.Column="0" SelectedIndex="0" Margin="0,0,6,0"
+                              SelectionChanged="WbBox_SelectionChanged">
+                      <ComboBoxItem x:Name="WbAutoItem" Content="auto"/>
+                      <ComboBoxItem x:Name="WbDaylightItem" Content="daylight"/>
+                      <ComboBoxItem x:Name="WbCloudyItem" Content="cloudy"/>
+                      <ComboBoxItem x:Name="WbTungstenItem" Content="tungsten"/>
+                      <ComboBoxItem x:Name="WbFluorescentItem" Content="fluorescent"/>
+                    </ComboBox>
+                    <Button x:Name="FocusButton" Grid.Column="1" Content="Focus" Padding="10,6" Margin="0" FontSize="12"
+                            Click="Focus_Click"/>
+                  </Grid>
+                  <CheckBox x:Name="AfLockCheck" Content="Lock Autofocus (AF)" Checked="AfLock_Changed" Unchecked="AfLock_Changed"/>
+                </StackPanel>
+              </Expander>
+
+              <Button x:Name="ConnectButton" Content="Connect + Start Streaming"
+                      Click="Connect_Click" Background="#2DD4BF" Foreground="#06231F"
+                      FontWeight="Bold" Margin="0,9,0,3" Padding="12,9"/>
+              <Button x:Name="StopButton" Content="Stop" Click="Stop_Click"
+                      Background="#E5484D" Foreground="White" FontWeight="Bold" Padding="12,9"
+                      IsEnabled="False"/>
+
+              <TextBlock x:Name="DashboardHintText"
+                         Text="Wi-Fi للاستخدام العادي · USB لأقل تأخير · Bluetooth للتحكم والتهيئة التلقائية وإنقاذ الاتصال."
+                         Foreground="#8FA6AF" TextWrapping="Wrap" Margin="0,6,0,0" FontSize="11"/>
+            </StackPanel>
+          </ScrollViewer>
+        </Border>
+      </Grid>
+
+      <!-- PAGE 2: Devices -->
+      <ScrollViewer x:Name="DevicesPage" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Saved Devices -->
+            <Border Grid.Column="0" Background="#151D22" CornerRadius="14" Padding="16" Margin="0,0,10,0">
+              <StackPanel>
+                <TextBlock x:Name="SavedPhonesTitle" Text="Saved Phones (SQLite)" FontWeight="Bold" FontSize="16"/>
+                <ListBox x:Name="SavedDevicesList" Height="180" Margin="0,10"
+                         Background="#0E1418" Foreground="#E8F0F2" BorderThickness="0"/>
+                <UniformGrid Columns="3">
+                  <Button x:Name="UseSavedBtn" Content="Use Selected" Click="UseSavedDevice_Click" Margin="0,0,4,0"/>
+                  <Button x:Name="RevokeTokenBtn" Content="Revoke Token" Click="RevokeSavedToken_Click" Margin="2,0,2,0"/>
+                  <Button x:Name="ForgetDeviceBtn" Content="Forget" Background="#3B1D20" Foreground="#F29B9E" Click="DeleteSavedDevice_Click" Margin="4,0,0,0"/>
+                </UniformGrid>
+              </StackPanel>
+            </Border>
+
+            <!-- Manual IP & Smart Bluetooth -->
+            <Border Grid.Column="1" Background="#151D22" CornerRadius="14" Padding="16" Margin="10,0,0,0">
+              <StackPanel>
+                <TextBlock x:Name="ManualIpTitle" Text="Connect by IP (Wi-Fi / USB Tether / Hotspot)" FontWeight="Bold" FontSize="16"/>
+                <TextBlock x:Name="ManualIpHint" Text="Enter the IP address shown inside the phone app:" Foreground="#8FA6AF" FontSize="12" Margin="0,4,0,6"/>
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBox x:Name="ManualIpBox" Grid.Column="0" Text="192.168.1." FlowDirection="LeftToRight" Margin="0,0,8,0"/>
+                  <Button x:Name="SelectIpBtn" Grid.Column="1" Content="Select IP" Background="#2DD4BF" Foreground="#06231F"
+                          FontWeight="SemiBold" Click="ManualIp_Click" Margin="0"/>
+                </Grid>
+
+                <DockPanel Margin="0,14,0,4">
+                  <TextBlock x:Name="BtPeersTitle" Text="Bluetooth Smart Control Peers" FontWeight="Bold" FontSize="14" DockPanel.Dock="Left"/>
+                  <CheckBox x:Name="ShowAllSppCheck" Content="Show all SPP" Margin="0" FontSize="11" DockPanel.Dock="Right"/>
+                </DockPanel>
+                <ListBox x:Name="BluetoothList" Height="82" Background="#0E1418" Foreground="#E8F0F2" BorderThickness="0"/>
+                <UniformGrid Columns="2" Margin="0,6,0,0">
+                  <Button x:Name="ScanBtBtn" Content="Scan Bluetooth" Click="ScanBluetooth_Click" Margin="0,0,4,0"/>
+                  <Button x:Name="ConnectBtSelectedBtn" Content="Connect via BT" Background="#173847" Foreground="#7CE8FF" FontWeight="SemiBold"
+                          Click="ConnectBluetoothSelected_Click" Margin="4,0,0,0"/>
+                </UniformGrid>
+                <UniformGrid Columns="2" Margin="0,4,0,0">
+                  <Button x:Name="ProbeBtBtn" Content="Probe Selected (Hello)" Click="ProbeBluetoothSelected_Click" Margin="0,0,4,0" FontSize="12"/>
+                  <Button x:Name="OpenBtSettingsBtn" Content="Pair in Windows BT" Click="OpenBluetoothSettings_Click" Margin="4,0,0,0" FontSize="12"/>
+                </UniformGrid>
+              </StackPanel>
+            </Border>
+          </Grid>
+
+          <!-- Connection History -->
+          <Border Background="#151D22" CornerRadius="14" Padding="16" Margin="0,14,0,0">
+            <StackPanel>
+              <DockPanel>
+                <TextBlock x:Name="HistoryTitle" Text="Connection History" FontWeight="Bold" FontSize="16" DockPanel.Dock="Left"/>
+                <Button x:Name="RefreshHistoryBtn" Content="Refresh" DockPanel.Dock="Right" Padding="10,5" Margin="0" Click="RefreshHistory_Click"/>
+              </DockPanel>
+              <ListBox x:Name="HistoryList" Height="180" Margin="0,10,0,0" FlowDirection="LeftToRight"
+                       Background="#0E1418" Foreground="#C7D5DB" BorderThickness="0"
+                       FontFamily="Consolas" FontSize="12"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- PAGE 3: Settings -->
+      <ScrollViewer x:Name="SettingsPage" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="780" HorizontalAlignment="Left">
+          <Border Background="#151D22" CornerRadius="14" Padding="18" Margin="0,0,0,12">
+            <StackPanel>
+              <TextBlock x:Name="SettingsDefaultsTitle" Text="Streaming &amp; Startup Defaults" FontWeight="Bold" FontSize="16" Margin="0,0,0,8"/>
+              <CheckBox x:Name="ObsRelayCheck" Content="Enable OBS UDP relay (udp://127.0.0.1:47813 — SPS/PPS repeated on IDR)"
+                        Checked="SettingControl_Changed" Unchecked="SettingControl_Changed"/>
+              <CheckBox x:Name="AutoDiscoverCheck" Content="Discover phones automatically on startup"
+                        Checked="SettingControl_Changed" Unchecked="SettingControl_Changed"/>
+              <CheckBox x:Name="AutoReconnectCheck" Content="Auto-reconnect when Wi-Fi drops (uses Bluetooth backup if active)"
+                        Checked="SettingControl_Changed" Unchecked="SettingControl_Changed"/>
+              <CheckBox x:Name="PairingCodeCheck" Content="Require 6-digit visual pairing code on first connect"
+                        Checked="SettingControl_Changed" Unchecked="SettingControl_Changed"/>
+              <CheckBox x:Name="HwDecodeCheck" Content="Experimental hardware decode (DXVA2 — turn off if colors look distorted)"
+                        Checked="SettingControl_Changed" Unchecked="SettingControl_Changed"/>
+
+              <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                <TextBlock Text="Language / اللغة: " VerticalAlignment="Center" Foreground="#B7C7CF" Margin="0,0,8,0"/>
+                <ComboBox x:Name="LanguageBox" Width="160" SelectedIndex="0" SelectionChanged="LanguageBox_SelectionChanged">
+                  <ComboBoxItem Content="English (LTR)"/>
+                  <ComboBoxItem Content="العربية (RTL)"/>
+                </ComboBox>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <Border Background="#151D22" CornerRadius="14" Padding="18" Margin="0,0,0,12">
+            <StackPanel>
+              <TextBlock x:Name="SettingsFfmpegTitle" Text="FFmpeg H.264 Decoder &amp; Recorder" FontWeight="Bold" FontSize="16"/>
+              <TextBlock x:Name="FfmpegStatusText" Foreground="#8FA6AF" FontSize="12" Margin="0,4,0,8" TextWrapping="Wrap" FlowDirection="LeftToRight"/>
+              <TextBlock x:Name="SettingsFfmpegHint" Text="Custom ffmpeg.exe path (optional — leave blank to auto-detect):" Foreground="#B7C7CF" FontSize="12"/>
+              <Grid Margin="0,6,0,0">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="FfmpegPathBox" Grid.Column="0" FlowDirection="LeftToRight" Margin="0,0,8,0"/>
+                <Button x:Name="SaveFfmpegBtn" Grid.Column="1" Content="Save &amp; Check" Background="#2DD4BF" Foreground="#06231F"
+                        FontWeight="SemiBold" Click="SaveFfmpegPath_Click" Margin="0"/>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <Border Background="#151D22" CornerRadius="14" Padding="18" Margin="0,0,0,12">
+            <StackPanel>
+              <TextBlock x:Name="SettingsVcamTitle" Text="Virtual Camera (DirectShow) &amp; Firewall" FontWeight="Bold" FontSize="16"/>
+              <TextBlock x:Name="SettingsVcamStatus" Foreground="#8FA6AF" FontSize="12" Margin="0,4,0,8" TextWrapping="Wrap"/>
+              <WrapPanel>
+                <Button x:Name="RegisterVcamBtn" Content="Register Camera (Admin)" Background="#2DD4BF" Foreground="#06231F" FontWeight="SemiBold"
+                        Click="RegisterVcam_Click" Margin="0,0,8,6"/>
+                <Button x:Name="RecheckVcamBtn" Content="Re-check Registration" Click="RecheckVcam_Click" Margin="0,0,8,6"/>
+                <Button x:Name="AddFirewallBtn" Content="Add Firewall Rules (Admin)" Click="AddFirewall_Click" Margin="0,0,8,6"/>
+                <Button x:Name="SettingsOpenFilterBtn" Content="Open Filter Folder" Click="OpenFilterFolder_Click" Margin="0,0,0,6"/>
+              </WrapPanel>
+            </StackPanel>
+          </Border>
+
+          <Border Background="#151D22" CornerRadius="14" Padding="18">
+            <StackPanel>
+              <TextBlock x:Name="SettingsDbTitle" Text="Local Database &amp; Privacy" FontWeight="Bold" FontSize="16"/>
+              <TextBlock x:Name="DbPathText" Foreground="#8FA6AF" FontSize="12" Margin="0,4,0,8" TextWrapping="Wrap" FlowDirection="LeftToRight"/>
+              <Button x:Name="ClearHistoryBtn" Content="Clear Connection History" HorizontalAlignment="Left"
+                      Background="#3B1D20" Foreground="#F29B9E" Click="ClearHistory_Click"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- Footer -->
+      <TextBlock x:Name="FooterText" Grid.Row="2" TextAlignment="Center"
+                 Foreground="#8FA6AF" Margin="0,10,0,0" FontSize="12"
+                 Text="لا خادم إنترنت ولا حفظ للفيديو إلا عند الضغط على تسجيل أو لقطة. الاقتران يوافق عليه من الهاتف أول مرة."/>
+    </Grid>
+  </Grid>
+</Window>

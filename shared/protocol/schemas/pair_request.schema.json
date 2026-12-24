@@ -1,0 +1,1 @@
+{"$schema":"http://json-schema.org/draft-07/schema#","title":"pair_request","type":"object","required":["type","clientId","clientName"],"properties":{"type":{"const":"pair_request"},"clientId":{"type":"string","minLength":1},"clientName":{"type":"string","minLength":1},"pairingToken":{"type":["string","null"]},"pairingCode":{"type":["string","null"],"pattern":"^[0-9]{6}$"}}}

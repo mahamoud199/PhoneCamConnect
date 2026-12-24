@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>PhoneCamConnect</AssemblyName>
+    <RootNamespace>PhoneCamConnect</RootNamespace>
+    <Version>1.0.0</Version>
+    <Product>PhoneCam Connect</Product>
+    <ApplicationIcon>PhoneCamConnect.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.8" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="schema.sql">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+  <PropertyGroup>
+    <FfmpegBundlePath Condition="'$(FfmpegBundlePath)' == ''">D:\dev_tools\ffmpeg\ffmpeg.exe</FfmpegBundlePath>
+  </PropertyGroup>
+  <!-- When publishing with -p:BundleTools=true, embed ffmpeg.exe + DirectShow filters into the single EXE -->
+  <ItemGroup Condition="'$(BundleTools)' == 'true'">
+    <EmbeddedResource Include="$(FfmpegBundlePath)" LogicalName="PhoneCamConnect.Assets.ffmpeg.exe" Condition="Exists('$(FfmpegBundlePath)')" />
+    <EmbeddedResource Include="..\directshow\build-x64\Release\PhoneCamConnectFilter.dll" LogicalName="PhoneCamConnect.Assets.PhoneCamConnectFilter.x64.dll" Condition="Exists('..\directshow\build-x64\Release\PhoneCamConnectFilter.dll')" />
+    <EmbeddedResource Include="..\directshow\build-x86\Release\PhoneCamConnectFilter.dll" LogicalName="PhoneCamConnect.Assets.PhoneCamConnectFilter.x86.dll" Condition="Exists('..\directshow\build-x86\Release\PhoneCamConnectFilter.dll')" />
+    <EmbeddedResource Include="..\directshow\register_camera.bat" LogicalName="PhoneCamConnect.Assets.register_camera.bat" Condition="Exists('..\directshow\register_camera.bat')" />
+    <EmbeddedResource Include="..\directshow\unregister_camera.bat" LogicalName="PhoneCamConnect.Assets.unregister_camera.bat" Condition="Exists('..\directshow\unregister_camera.bat')" />
+  </ItemGroup>
+</Project>
